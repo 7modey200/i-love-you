@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> احبككك لياني</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            overflow-x: hidden;
+            background: linear-gradient(135deg, #FFF0F5 0%, #FFE4EC 25%, #FFDEE9 50%, #E8D5E0 75%, #D4A5C9 100%);
+        }
+
+        .container {
+            min-height: 100vh;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Floating particles */
+        .particles {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: rgba(255, 182, 193, 0.4);
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding-top: 2rem;
+            padding-bottom: 1rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .header h1 {
+            font-size: 2.25rem;
+            font-weight: bold;
+            background: linear-gradient(to right, #db2777, #e11d48, #dc2626);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            color: rgba(219, 39, 119, 0.7);
+            font-size: 0.875rem;
+        }
+
+        /* Progress */
+        .progress {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .progress-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+
+        .progress-dot.active {
+            background: linear-gradient(to right, #ec4899, #f43f5e);
+            transform: scale(1.1);
+        }
+
+        .progress-dot.inactive {
+            background-color: #fbcfe8;
+        }
+
+        /* Hearts */
+        .heart-container {
+            position: absolute;
+            cursor: pointer;
+            z-index: 20;
+        }
+
+        .heart-wrapper {
+            position: relative;
+        }
+
+        .heart-glow {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            opacity: 0.5;
+            filter: blur(12px);
+            transform: scale(1.5);
+        }
+
+        .heart-icon {
+            position: relative;
+            z-index: 10;
+            filter: drop-shadow(0 10px 8px rgba(0, 0, 0, 0.04)) drop-shadow(0 4px 3px rgba(0, 0, 0, 0.1));
+            transition: all 0.3s;
+        }
+
+        .sparkle {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            color: #fbbf24;
+        }
+
+        /* Message Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            background-color: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(4px);
+        }
+
+        .modal {
+            position: relative;
+            width: 100%;
+            max-width: 24rem;
+            margin: 0 auto;
+        }
+
+        .modal-content {
+            position: relative;
+            border-radius: 1.5rem;
+            padding: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(236, 72, 153, 0.5);
+            background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(255,240,245,0.95) 100%);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            padding: 0.5rem;
+            border-radius: 50%;
+            background-color: #fce7f3;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .close-btn:hover {
+            background-color: #fbcfe8;
+        }
+
+        .modal-heart {
+            position: absolute;
+            top: -1.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .message {
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+
+        .message p {
+            font-size: 1.25rem;
+            font-weight: 500;
+            color: #374151;
+            line-height: 1.75;
+        }
+
+        .decorative-line {
+            margin-top: 1.5rem;
+            margin-left: auto;
+            margin-right: auto;
+            width: 4rem;
+            height: 0.25rem;
+            border-radius: 0.125rem;
+            background: linear-gradient(to right, #f472b6, #fb7185);
+        }
+
+        /* Footer message */
+        .footer-message {
+            position: fixed;
+            bottom: 2rem;
+            left: 0;
+            right: 0;
+            text-align: center;
+            z-index: 30;
+        }
+
+        .footer-content {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            border-radius: 9999px;
+            background-color: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(4px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(236, 72, 153, 0.2);
+        }
+
+        .footer-content p {
+            color: #db2777;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0); }
+            to { transform: scale(1); }
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.8s forwards;
+        }
+
+        .scale-in {
+            animation: scaleIn 0.5s forwards;
+        }
+
+        .slide-up {
+            animation: slideUp 0.5s forwards;
+        }
+
+        .float {
+            animation: float 2s infinite;
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        /* Responsive */
+        @media (min-width: 768px) {
+            .header h1 {
+                font-size: 2.5rem;
+            }
+            
+            .header p {
+                font-size: 1rem;
+            }
+            
+            .message p {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Floating particles -->
+        <div class="particles" id="particles"></div>
+
+        <!-- Header -->
+        <div class="header fade-in">
+            <div class="header-content">
+                <i class="fas fa-sparkle" style="color: #f472b6; font-size: 1.5rem;"></i>
+                <h1>رسائل حب لـ لياني </h1>
+                <i class="fas fa-sparkle" style="color: #f472b6; font-size: 1.5rem;"></i>
+            </div>
+            <p>اضغطي على القلوب لاكتشاف الرسائل 💕</p>
+        </div>
+
+        <!-- Progress -->
+        <div class="progress fade-in">
+            <div class="progress-dot inactive"></div>
+            <div class="progress-dot inactive"></div>
+            <div class="progress-dot inactive"></div>
+            <div class="progress-dot inactive"></div>
+            <div class="progress-dot inactive"></div>
+            <div class="progress-dot inactive"></div>
+            <div class="progress-dot inactive"></div>
+        </div>
+
+        <!-- Hearts -->
+        <div id="hearts-container"></div>
+
+        <!-- Footer message when all hearts clicked -->
+        <div class="footer-message" id="footer-message" style="display: none;">
+            <div class="footer-content">
+                <p>
+                    <i class="fas fa-heart" style="color: #ec4899;"></i>
+                    اكتشفتِ كل الرسائل يا لولتي! أحبك 💕
+                    <i class="fas fa-heart" style="color: #ec4899;"></i>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // البيانات
+        const messages = [
+            "أنتِ أجمل ما في حياتي يا لولتي 💕",
+            "كل يوم معكِ هو هدية من السماء يا لياني ✨",
+            "قلبي ينبض بحبك يا لولتي 🌹",
+            "أنتِ نوري في الظلام يا لياني 🌙",
+            "معكِ عرفت معنى السعادة يا لولتي 💫",
+            "أحبك أكثر مما تتخيلين ايه والله احبككككككككك يا ليان 💝",
+            "أنتِ كل شيء جميل في عالمي يا ليانييي 🦋"
+        ];
+
+        const heartPositions = [
+            { top: "10%", left: "15%", size: 60, delay: 0, color: "#FF6B9D" },
+            { top: "20%", left: "75%", size: 50, delay: 0.2, color: "#FF4D6D" },
+            { top: "45%", left: "8%", size: 55, delay: 0.4, color: "#C9184A" },
+            { top: "35%", left: "85%", size: 65, delay: 0.6, color: "#FF758F" },
+            { top: "65%", left: "20%", size: 58, delay: 0.8, color: "#FF8FA3" },
+            { top: "70%", left: "70%", size: 52, delay: 1, color: "#FF4D6D" },
+            { top: "50%", left: "45%", size: 70, delay: 1.2, color: "#E01E5A" }
+        ];
+
+        // حالة التطبيق
+        let selectedHeart = null;
+        let clickedHearts = [];
+
+        // إنشاء الجسيمات العائمة
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                // وضع عشوائي
+                particle.style.top = `${Math.random() * 100}%`;
+                particle.style.left = `${Math.random() * 100}%`;
+                
+                // حركة عشوائية
+                const duration = 3 + Math.random() * 2;
+                const delay = Math.random() * 2;
+                
+                particle.style.animation = `float ${duration}s infinite ${delay}s`;
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // إنشاء القلوب
+        function createHearts() {
+            const heartsContainer = document.getElementById('hearts-container');
+            
+            heartPositions.forEach((heart, index) => {
+                const heartContainer = document.createElement('div');
+                heartContainer.className = 'heart-container';
+                heartContainer.style.top = heart.top;
+                heartContainer.style.left = heart.left;
+                
+                // تأخير الظهور
+                setTimeout(() => {
+                    heartContainer.classList.add('scale-in');
+                }, heart.delay * 1000);
+                
+                const heartWrapper = document.createElement('div');
+                heartWrapper.className = 'heart-wrapper pulse';
+                heartWrapper.style.animationDelay = `${heart.delay}s`;
+                
+                // تأثير التوهج
+                const heartGlow = document.createElement('div');
+                heartGlow.className = 'heart-glow';
+                heartGlow.style.backgroundColor = heart.color;
+                heartGlow.style.opacity = '0.2'; // جعل التوهج خفيف للقلوب غير المملوءة
+                
+                // أيقونة القلب - فارغة في البداية
+                const heartIcon = document.createElement('i');
+                heartIcon.className = 'far fa-heart heart-icon'; // far = فارغة
+                heartIcon.style.fontSize = `${heart.size}px`;
+                heartIcon.style.color = heart.color;
+                heartIcon.dataset.index = index;
+                
+                // إضافة العناصر
+                heartWrapper.appendChild(heartGlow);
+                heartWrapper.appendChild(heartIcon);
+                heartContainer.appendChild(heartWrapper);
+                heartsContainer.appendChild(heartContainer);
+                
+                // إضافة حدث النقر
+                heartContainer.addEventListener('click', () => handleHeartClick(index));
+            });
+        }
+
+        // تحديث مؤشر التقدم
+        function updateProgress() {
+            const progressDots = document.querySelectorAll('.progress-dot');
+            
+            progressDots.forEach((dot, index) => {
+                if (clickedHearts.includes(index)) {
+                    dot.classList.remove('inactive');
+                    dot.classList.add('active');
+                } else {
+                    dot.classList.remove('active');
+                    dot.classList.add('inactive');
+                }
+            });
+            
+            // عرض رسالة التمام إذا تم النقر على جميع القلوب
+            if (clickedHearts.length === 7) {
+                const footerMessage = document.getElementById('footer-message');
+                footerMessage.style.display = 'block';
+                footerMessage.classList.add('slide-up');
+            }
+        }
+
+        // التعامل مع النقر على القلب
+        function handleHeartClick(index) {
+            selectedHeart = index;
+            
+            if (!clickedHearts.includes(index)) {
+                clickedHearts.push(index);
+                updateProgress();
+                
+                // تحديث مظهر القلب
+                const heartContainer = document.querySelectorAll('.heart-container')[index];
+                const heartIcon = heartContainer.querySelector('.fa-heart');
+                const heartGlow = heartContainer.querySelector('.heart-glow');
+                
+                // تغيير القلب من فارغ إلى ممتلئ
+                heartIcon.classList.remove('far');
+                heartIcon.classList.add('fas');
+                
+                // زيادة شدة التوهج
+                heartGlow.style.opacity = '0.5';
+                
+                // إضافة التألق
+                const sparkle = document.createElement('i');
+                sparkle.className = 'fas fa-sparkle sparkle scale-in';
+                heartContainer.querySelector('.heart-wrapper').appendChild(sparkle);
+            }
+            
+            // عرض الرسالة
+            showMessage(index);
+        }
+
+        // عرض الرسالة
+        function showMessage(index) {
+            // إنشاء عناصر النافذة المنبثقة
+            const modalBackdrop = document.createElement('div');
+            modalBackdrop.className = 'modal-backdrop fade-in';
+            
+            const modal = document.createElement('div');
+            modal.className = 'modal scale-in';
+            
+            const modalContent = document.createElement('div');
+            modalContent.className = 'modal-content';
+            
+            // زر الإغلاق
+            const closeBtn = document.createElement('button');
+            closeBtn.className = 'close-btn';
+            closeBtn.innerHTML = '<i class="fas fa-times" style="color: #db2777;"></i>';
+            closeBtn.addEventListener('click', () => {
+                document.body.removeChild(modalBackdrop);
+            });
+            
+            // القلب الزخرفي
+            const modalHeart = document.createElement('div');
+            modalHeart.className = 'modal-heart float';
+            
+            const heartIcon = document.createElement('i');
+            heartIcon.className = 'fas fa-heart';
+            heartIcon.style.fontSize = '48px';
+            heartIcon.style.color = heartPositions[index].color;
+            
+            modalHeart.appendChild(heartIcon);
+            
+            // الرسالة
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message fade-in';
+            
+            const messageText = document.createElement('p');
+            messageText.textContent = messages[index];
+            
+            // الخط الزخرفي
+            const decorativeLine = document.createElement('div');
+            decorativeLine.className = 'decorative-line fade-in';
+            decorativeLine.style.animationDelay = '0.4s';
+            
+            messageDiv.appendChild(messageText);
+            messageDiv.appendChild(decorativeLine);
+            
+            // تجميع العناصر
+            modalContent.appendChild(closeBtn);
+            modalContent.appendChild(modalHeart);
+            modalContent.appendChild(messageDiv);
+            
+            modal.appendChild(modalContent);
+            modalBackdrop.appendChild(modal);
+            
+            // إضافة إلى الصفحة
+            document.body.appendChild(modalBackdrop);
+            
+            // إغلاق النافذة بالنقر على الخلفية
+            modalBackdrop.addEventListener('click', (e) => {
+                if (e.target === modalBackdrop) {
+                    document.body.removeChild(modalBackdrop);
+                }
+            });
+        }
+
+        // تهيئة التطبيق
+        document.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+            createHearts();
+        });
+    </script>
+</body>
+</html>
